@@ -1,3 +1,4 @@
+import argparse
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -12,13 +13,18 @@ client = OpenAI(
 api_key = api_key
 )
 
+parser = argparse.ArgumentParser(description="chatbot")
+parser.add_argument("user_prompt", type=str, help="User Prompt")
+
 def main():
+  args = parser.parse_args()
+
   response = client.chat.completions.create(
     model = "openrouter/free",
     messages = [
       {
         "role": "user",
-        "content": "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."
+        "content": args.user_prompt
       }
     ]
   )
@@ -32,7 +38,7 @@ def main():
 
   print(f"Prompt tokens: {p_tokens}")
   print(f"Response tokens: {c_tokens}")
-  print(text)
+  print(f"Response: {text}")
 
 
 if __name__ == "__main__":
