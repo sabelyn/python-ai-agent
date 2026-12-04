@@ -15,18 +15,22 @@ api_key = api_key
 
 parser = argparse.ArgumentParser(description="chatbot")
 parser.add_argument("user_prompt", type=str, help="User Prompt")
+parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
+
+Message = dict[str, str]
 
 def main():
+  messages: list[Message] = []
+  
   args = parser.parse_args()
+  messages.append({
+    "role": "user",
+    "content": args.user_prompt
+  })
 
   response = client.chat.completions.create(
     model = "openrouter/free",
-    messages = [
-      {
-        "role": "user",
-        "content": args.user_prompt
-      }
-    ]
+    messages = messages
   )
 
   if response.usage is None:
@@ -36,8 +40,11 @@ def main():
   c_tokens = response.usage.completion_tokens
   text = response.choices[0].message.content
 
-  print(f"Prompt tokens: {p_tokens}")
-  print(f"Response tokens: {c_tokens}")
+  if args.verbose:
+    print(f"User prompt: {args.user_prompt}")
+    print(f"Prompt tokens: {p_tokens}")
+    print(f"Response tokens: {c_tokens}")
+  
   print(f"Response: {text}")
 
 
