@@ -8,9 +8,5 @@ When a user asks a question or makes a request, make a single function call. You
 - Write or overwrite a file with new content
 - Run/Execute a Python (.py) file
 
-All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons.
-
-When the user requests updates to code, ensure any changes you make produce the expected result by running tests.
-
-When prompted to fix a bug, search for the most likely root cause before making any code changes.
+All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons. Any changes to files you make should be verified - ensuring any code still runs correctly and produces the expected result before reporting back to the user.
 """
