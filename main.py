@@ -1,7 +1,10 @@
 import argparse
+import json
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+from call_function import available_functions
+from prompts import system_prompt
 
 load_dotenv()
 api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -20,7 +23,10 @@ parser.add_argument("--verbose", action="store_true", help="Enable verbose outpu
 Message = dict[str, str]
 
 def main():
-  messages: list[Message] = []
+  messages: list[Message] = [{
+      "role": "system",
+      "content": system_prompt
+    }]
   
   args = parser.parse_args()
   messages.append({
@@ -30,22 +36,27 @@ def main():
 
   response = client.chat.completions.create(
     model = "openrouter/free",
-    messages = messages
+    messages = messages,
+    tools = available_functions
   )
 
   if response.usage is None:
     raise Exception("Request failed: usage is empty")
 
-  p_tokens = response.usage.prompt_tokens
-  c_tokens = response.usage.completion_tokens
-  text = response.choices[0].message.content
-
   if args.verbose:
+    p_tokens = response.usage.prompt_tokens
+    c_tokens = response.usage.completion_tokens
     print(f"User prompt: {args.user_prompt}")
     print(f"Prompt tokens: {p_tokens}")
     print(f"Response tokens: {c_tokens}")
   
-  print(f"Response: {text}")
+  r_msg = response.choices[0].message
+  if len(r_msg.tool_calls or []) is not None:
+    for tc in r_msg.tool_calls:
+      function_args = json.loads(tc.function.arguments)
+      print(f"Calling function: {tc.function.name}({function_args})")
+  else:
+    print(f"Response: {r_msg.content}")
 
 
 if __name__ == "__main__":

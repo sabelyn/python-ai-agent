@@ -22,4 +22,21 @@ def read_file(path: str) -> str:
     if f.read(1):
       content += f"[...File \"{path}\" truncated at {MAX_FILE_CHARS} characters]"
     return content
-  
+
+
+schema_get_file_content = {
+  "type": "function",
+  "function": {
+    "name": "get_file_content",
+    "description": "Reads the content of the specified file relative to the working directory",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "The path to the file to read, relative to the working directory"
+        },
+      },
+    },
+  }
+}

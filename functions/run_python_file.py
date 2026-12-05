@@ -31,3 +31,21 @@ def run_python_file(working_dir: str, file_path: str, args: list[str] | None = N
 
   except Exception as e:
     return f"Error: Executing Python: {e}"
+
+
+schema_run_python_file = {
+  "type": "function",
+  "function": {
+    "name": "run_python_file",
+    "description": "Executes the specified python (.py) file",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "The path to the .py file to execute, relative to the working directory"
+        },
+      },
+    },
+  }
+}

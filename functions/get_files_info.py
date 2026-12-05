@@ -30,3 +30,21 @@ def list_files(directory: str) -> list[FileInfo]:
     lambda f_name: FileInfo(f_name, os.path.getsize(os.path.join(directory, f_name)), os.path.isdir(os.path.join(directory, f_name))),
     contents
   ))
+
+schema_get_files_info = {
+  "type": "function",
+  "function": {
+    "name": "get_files_info",
+    "description": "Lists files in a specified directory relative to the working directory, providing file size and whether each is a directory",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "directory": {
+          "type": "string",
+          "description": "Directory path from which to list files, relative to the working directory (default is the working directory itself)",
+          "default": ""
+        },
+      },
+    },
+  }
+}
