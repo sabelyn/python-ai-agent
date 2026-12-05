@@ -20,7 +20,7 @@ func_map: dict[str, Callable[..., str]] = {
 }
 
 def call_function(tool_call, verbose: bool) -> dict:
-  id, name, arguments = tool_call, tool_call.function.name, tool_call.function.arguments
+  id, name, arguments = tool_call.id, tool_call.function.name, tool_call.function.arguments
   args = json.loads(arguments or "{}")
   if verbose:
     print(f" - Calling function: {name}({args})")

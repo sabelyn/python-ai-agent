@@ -1,9 +1,9 @@
 import argparse
-import json
 import os
+import sys
 from dotenv import load_dotenv
 from openai import OpenAI
-from call_function import available_functions, call_function
+from call_agent import call_agent
 from prompts import system_prompt
 
 load_dotenv()
@@ -34,33 +34,17 @@ def main():
     "content": args.user_prompt
   })
 
-  response = client.chat.completions.create(
-    model = "openrouter/free",
-    messages = messages,
-    tools = available_functions
-  )
-
-  if response.usage is None:
-    raise Exception("Request failed: usage is empty")
-
   if args.verbose:
-    p_tokens = response.usage.prompt_tokens
-    c_tokens = response.usage.completion_tokens
     print(f"User prompt: {args.user_prompt}")
-    print(f"Prompt tokens: {p_tokens}")
-    print(f"Response tokens: {c_tokens}")
   
-  r_msg = response.choices[0].message
-  if len(r_msg.tool_calls or []) is not None:
-    for tc in r_msg.tool_calls:
-      result = call_function(tc, args.verbose)
-      if len(result["content"]) == 0:
-        raise Exception("call_function result content is empty")
-    if args.verbose:
-      print(f"-> {result['content']}")
-      
-  else:
-    print(f"Response: {r_msg.content}")
+  for i in range(0, 20):
+    result = call_agent(client, messages, args.verbose)
+    if not isinstance(result, list):
+      return
+    messages = result
+  
+  print("Maximum iterations reached without a conclusive result.")
+  sys.exit(1)
 
 
 if __name__ == "__main__":
