@@ -3,7 +3,7 @@ import json
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
-from call_function import available_functions
+from call_function import available_functions, call_function
 from prompts import system_prompt
 
 load_dotenv()
@@ -53,8 +53,12 @@ def main():
   r_msg = response.choices[0].message
   if len(r_msg.tool_calls or []) is not None:
     for tc in r_msg.tool_calls:
-      function_args = json.loads(tc.function.arguments)
-      print(f"Calling function: {tc.function.name}({function_args})")
+      result = call_function(tc, args.verbose)
+      if len(result["content"]) == 0:
+        raise Exception("call_function result content is empty")
+    if args.verbose:
+      print(f"-> {result['content']}")
+      
   else:
     print(f"Response: {r_msg.content}")
 
