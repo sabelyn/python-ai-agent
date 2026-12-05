@@ -1,4 +1,5 @@
 import os
+from functions.util import get_valid_path
 
 class FileInfo:
   def __init__(self, name: str, size: int, is_dir: bool) -> None:
@@ -8,11 +9,8 @@ class FileInfo:
 
 def get_files_info(working_dir: str, directory: str) -> str:
   try:
-    working_abs_path = os.path.abspath(working_dir)
-    target_dir = os.path.normpath(os.path.join(working_abs_path, directory))
-
-    is_valid_target = os.path.commonpath([target_dir, working_abs_path]) == working_abs_path
-    if not is_valid_target:
+    target_dir = get_valid_path(working_dir, directory)
+    if target_dir is None:
       return f"Error: Cannot list \"{directory}\" as it is outside the permitted working directory"
     if not os.path.isdir(target_dir):
       return f"Error: \"{directory}\" is not a directory"
